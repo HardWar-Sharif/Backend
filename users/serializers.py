@@ -11,7 +11,7 @@ User = get_user_model()
 class SignupSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True)
     token = serializers.SerializerMethodField()
-    verificationCode = serializers.IntegerField(read_only=True, required=True)
+    verificationCode = serializers.IntegerField(required=True)
 
     class Meta:
         model = User
