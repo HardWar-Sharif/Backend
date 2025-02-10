@@ -40,3 +40,6 @@ class ProfileView(APIView):
             serializer.save()
             return Response({"message": "Profile updated successfully"})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class MyTeamView(APIView):
+    pass

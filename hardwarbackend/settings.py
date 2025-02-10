@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "users",
     "corsheaders",
+    "teams",
 ]
 
 AUTH_USER_MODEL = "users.User"
