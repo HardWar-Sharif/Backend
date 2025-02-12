@@ -18,7 +18,9 @@ class Team(models.Model):
         return self.members.count() < 4
     
     def generate_code(self):
-        return ''.join(random.choices(string.ascii_uppercase + string.digits, k=16))
+        self.code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=16))
+        self.save()
+        return self.code
     
     
 class MemberShip(models.Model):

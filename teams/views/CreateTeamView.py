@@ -10,9 +10,13 @@ class CreateTeamView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        serializer = CreateTeamSerializer(data=request.data)
+        serializer = CreateTeamSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            team = serializer.save()
+            return Response({
+                "message": "Team created successfully",
+                "name": team.name,
+                "code": team.code
+            }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
