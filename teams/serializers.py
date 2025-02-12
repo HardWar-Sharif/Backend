@@ -11,10 +11,16 @@ class CreateTeamSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         team = Team.objects.create(name=validated_data["name"])
         team.generate_code()
+        # Add user to team members
+        team.members.add(self.context['request'].user)
+        # Create membership record
+        MemberShip.objects.create(user=self.context['request'].user, team=team)
         return team
     
     
 class JoinTeamSerializer(serializers.ModelSerializer):
+    team_code = serializers.CharField(write_only=True)
+    
     class Meta:
         model = MemberShip
         fields = ["team_code"]
@@ -23,14 +29,22 @@ class JoinTeamSerializer(serializers.ModelSerializer):
         team_code = attrs.get("team_code")
         if not Team.objects.filter(code=team_code).exists():
             raise serializers.ValidationError("Team not found")
+        team = Team.objects.get(code=team_code)
+        if not team.check_member_limit():
+            raise serializers.ValidationError("Team is full")
+        if MemberShip.objects.filter(user=self.context['request'].user, team=team).exists():
+            raise serializers.ValidationError("You are already a member of this team")
+        attrs['team'] = team
         return attrs
 
     def create(self, validated_data):
-        team_code = validated_data.get("team_code")
-        team = Team.objects.get(code=team_code)
-        if team.check_member_limit():
-            raise serializers.ValidationError("Team is full")
-        return team
+        team = validated_data.pop('team')
+        team.members.add(self.context['request'].user)
+        membership = MemberShip.objects.create(
+            user=self.context['request'].user,
+            team=team
+        )
+        return membership
     
 
 class LeaveTeamSerializer(serializers.ModelSerializer):
