@@ -4,7 +4,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .serializers import *
-
+from teams.models import Team
+from teams.serializers import TeamSerializer
 
 class SignupView(APIView):
     def post(self, request):
@@ -42,4 +43,16 @@ class ProfileView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class MyTeamView(APIView):
-    pass
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        teams = Team.objects.filter(members=user)
+        if not teams.exists():
+            return Response(
+                {"message": "You are not a member of any team"}, 
+                status=status.HTTP_404_NOT_FOUND
+            )
+        serializer = TeamSerializer(teams, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
