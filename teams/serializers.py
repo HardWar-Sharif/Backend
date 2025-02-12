@@ -49,3 +49,8 @@ class LeaveTeamSerializer(serializers.ModelSerializer):
         membership = memberships.first()
         membership.delete()
         return membership
+
+class TeamSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Team
+        fields = ['id', 'name', 'code', 'members', 'created_at', 'updated_at']
