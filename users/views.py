@@ -1,9 +1,13 @@
 from django.shortcuts import render
+from django.utils.timezone import now
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .serializers import *
+from .utils import send_verification_email
+from datetime import timedelta
+import random
 
 
 class SignupView(APIView):
@@ -21,6 +25,40 @@ class SignupView(APIView):
                 status=status.HTTP_201_CREATED,
             )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class VerificationCodeView(APIView):
+    def post(self, request):
+        serializer = VerificationCodeSerializer(data=request.data)
+        if serializer.is_valid():
+            code, created = VerificationCode.objects.get_or_create(
+                email=serializer.validated_data.get("email"),
+                defaults={"verificationCode": random.randint(10000, 99999)},
+            )
+            if not created:
+                if code.updated_at < now() - timedelta(minutes=15):
+                    code.verificationCode = random.randint(10000, 99999)
+                    code.tryCount = 0
+                    code.updated_at = now()
+                    code.save()
+            if code.tryCount >= 3:
+                return Response(
+                    {"message": "Try again after 15 minutes"},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+            else:
+                send_verification_email(code.email, code.verificationCode)
+                code.tryCount += 1
+                code.save()
+                return Response(
+                    {"message": "Verification Code sent successfully"},
+                    status=status.HTTP_204_NO_CONTENT,
+                )
+        else:
+            return Response(
+                {"message": "Invalid email"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
 
 class LoginView(APIView):
