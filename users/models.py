@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.models import BaseUserManager
+from django.core.validators import MinValueValidator, MaxValueValidaton
+from django.utils.timezone import now
 
 
 class UserManager(BaseUserManager):
@@ -47,3 +49,12 @@ class User(AbstractUser):
 
     def is_completed(self):
         return self.profile_completed
+
+
+class VerificationCode(models.Model):
+    email = models.EmailField(max_length=255, primary_key=True)
+    verificationCode = models.PositiveIntegerField(
+        validators=[MinValueValidator(10000), MaxValueValidator(99999)]
+    )
+    updated_at = models.DateTimeField(default=now, null=False, blank=False)
+    tryCount = models.PositiveIntegerField(default=0)
