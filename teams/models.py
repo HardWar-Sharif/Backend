@@ -5,7 +5,7 @@ import string
 
 
 class Team(models.Model):
-    name = models.CharField(max_length=255)
+    name = models.CharField(max_length=255, unique=True)
     code = models.CharField(max_length=255, unique=True)
     members = models.ManyToManyField(User, related_name="teams")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -15,7 +15,7 @@ class Team(models.Model):
         return self.name
     
     def check_member_limit(self):
-        return self.members.count() < 4
+        return self.members.count() < 3
     
     def generate_code(self):
         self.code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=16))

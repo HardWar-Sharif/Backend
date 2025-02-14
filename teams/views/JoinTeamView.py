@@ -10,13 +10,9 @@ class JoinTeamView(APIView):
     permission_classes = [IsAuthenticated]
     
     def post(self, request, team_code):
-        serializer = JoinTeamSerializer(data={'team_code': team_code})
+        serializer = JoinTeamSerializer(data={'team_code': team_code}, context={'request': request})
         if serializer.is_valid():
-            team = serializer.save()
-            membership = MemberShip.objects.create(
-                user=request.user,
-                team=team
-            )
+            serializer.save()
             return Response(
                 {"message": "Successfully joined team"},
                 status=status.HTTP_201_CREATED
