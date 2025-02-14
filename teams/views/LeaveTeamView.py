@@ -10,7 +10,7 @@ class LeaveTeamView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        serializer = LeaveTeamSerializer(data=request.data)
+        serializer = LeaveTeamSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)

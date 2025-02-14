@@ -8,6 +8,16 @@ class CreateTeamSerializer(serializers.ModelSerializer):
         fields = ["name"]
         read_only_fields = ["code"]
 
+    def validate(self, attrs):
+        if self.context['request'].user.teams.exists():
+            raise serializers.ValidationError("You are already a member of a team")
+            
+        name = attrs.get('name')
+        if Team.objects.filter(name=name).exists():
+            raise serializers.ValidationError("A team with this name already exists")
+            
+        return attrs
+
     def create(self, validated_data):
         team = Team.objects.create(name=validated_data["name"])
         team.generate_code()
@@ -26,6 +36,9 @@ class JoinTeamSerializer(serializers.ModelSerializer):
         fields = ["team_code"]
 
     def validate(self, attrs):
+        if self.context['request'].user.teams.exists():
+            raise serializers.ValidationError("You are already a member of a team")
+            
         team_code = attrs.get("team_code")
         if not Team.objects.filter(code=team_code).exists():
             raise serializers.ValidationError("Team not found")
@@ -53,15 +66,18 @@ class LeaveTeamSerializer(serializers.ModelSerializer):
         fields = []
 
     def validate(self, attrs):
+        user = self.context["request"].user
+        if not user.teams.exists():
+            raise serializers.ValidationError("You are not a member of any team")
         return attrs
 
     def create(self, validated_data):
         user = self.context["request"].user
-        memberships = MemberShip.objects.filter(user=user)
-        if not memberships.exists():
-            raise serializers.ValidationError("You are not a member of any team")
-        membership = memberships.first()
-        membership.delete()
+        team = user.teams.first()
+        membership = MemberShip.objects.filter(user=user, team=team).first()
+        if membership:
+            membership.delete()
+        team.members.remove(user)
         return membership
 
 class TeamSerializer(serializers.ModelSerializer):
