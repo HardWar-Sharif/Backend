@@ -1,4 +1,6 @@
+import os
 import smtplib
+from django.conf import settings
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from ssl import create_default_context
@@ -12,7 +14,9 @@ EMAIL_SENDER_ADDRESS = "noreply@hardwar-sharif.ir"
 EMAIL_SENDER_NAME = "HardWar"
 
 EMAIL_SUBJECT = "کد تایید آدرس ایمیل - هاردوار"
-VERIFICATION_TEMPLATE_PATH = "templates/email_verification.html"
+VERIFICATION_TEMPLATE_PATH = os.path.join(
+    settings.BASE_DIR, "users", "templates", "email_verification.html"
+)
 
 
 def send_verification_email(recipient, verification_code):
