@@ -44,10 +44,8 @@ class SignupSerializer(serializers.ModelSerializer):
         return str(access)
 
 
-class VerificationCodeSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = VerificationCode
-        fields = "email"
+class VerificationCodeSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=True)
 
 
 class LoginSerializer(serializers.Serializer):
