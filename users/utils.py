@@ -1,4 +1,5 @@
 import os
+import re
 import smtplib
 from django.conf import settings
 from email.mime.multipart import MIMEMultipart
@@ -53,3 +54,39 @@ def send_email(to_address, subject, body):
             print("Email sent successfully!")
     except Exception as e:
         print(f"Failed to send email: {e}")
+
+
+def validate_persian_name(value):
+    return bool(re.match(r"^[\u0621-\u0651\u066B-\u06CC\s]+$", value))
+
+
+def validate_english_name(value):
+    return bool(re.match(r"^[a-zA-Z\s]+$", value))
+
+
+def validate_phone_number(value):
+    return bool(re.match(r"^\d{11}$", value)) and value[0] == "0"
+
+
+def validate_national_code(value):
+    if len(value) != 10 or not value.isdigit():
+        return False
+
+    national_code = int(value)
+    control = national_code % 10
+    national_code //= 10
+
+    sum_ = 0
+    for i in range(2, 11):
+        digit = national_code % 10
+        sum_ += digit * i
+        national_code //= 10
+
+    remainder = sum_ % 11
+    new_control = remainder if remainder < 2 else 11 - remainder
+
+    return new_control == control
+
+
+def validate_student_id(value):
+    return len(value) == 9 or len(value) == 8

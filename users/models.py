@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.postgres.fields import ArrayField
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.models import BaseUserManager
 from django.core.validators import MinValueValidator, MaxValueValidator
@@ -37,6 +38,7 @@ class User(AbstractUser):
     university_name = models.CharField(max_length=50, blank=False, null=False)
     department_name = models.CharField(max_length=50, blank=True, null=True)
     student_id = models.CharField(max_length=9, blank=True, null=True)
+    courses_list = ArrayField(models.CharField(max_length=10), blank=True, null=True)
     data_to_sponsor = models.BooleanField(default=False, null=False)
     profile_completed = models.BooleanField(default=False, null=False)
 
