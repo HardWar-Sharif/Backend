@@ -2,6 +2,13 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model, authenticate
 from rest_framework_simplejwt.tokens import AccessToken
 from users.models import VerificationCode
+from users.utils import (
+    validate_english_name,
+    validate_persian_name,
+    validate_phone_number,
+    validate_national_code,
+    validate_student_id,
+)
 from django.utils.timezone import now
 from datetime import timedelta
 
@@ -81,21 +88,49 @@ class ProfileSerializer(serializers.ModelSerializer):
             "university_name",
             "department_name",
             "student_id",
+            "courses_list",
             "data_to_sponsor",
         ]
 
         extra_kwargs = {
-            field: {"required": False if field == "student_id" else True}
+            field: {
+                "required": False if field in ["student_id", "courses_list"] else True
+            }
             for field in fields
         }
 
     def validate(self, data):
-        if (
-            data.get("university_name") == "SUT"
-            and data.get("department_name") == "CE"
-            and not data.get("student_id")
-        ):
-            raise serializers.ValidationError({"student_id": "This field is required"})
+        errors = {}
+        if data.get("university_name") == "SUT" and data.get("department_name") == "CE":
+            if not data.get("student_id"):
+                errors["student_id"] = "This field is required"
+            if "courses_list" not in data:
+                errors["courses_list"] = "This field is required"
+
+        if not validate_persian_name(data.get("persian_first_name")):
+            errors["persian_first_name"] = "This field is invalid"
+
+        if not validate_persian_name(data.get("persian_last_name")):
+            errors["persian_last_name"] = "This field is invalid"
+
+        if not validate_english_name(data.get("first_name")):
+            errors["first_name"] = "This field is invalid"
+
+        if not validate_english_name(data.get("last_name")):
+            errors["last_name"] = "This field is invalid"
+
+        if not validate_phone_number(data.get("phone_number")):
+            errors["phone_number"] = "This field is invalid"
+
+        if not validate_national_code(data.get("national_code")):
+            errors["national_code"] = "This field is invalid"
+
+        if data.get("student_id") and not validate_student_id(data.get("student_id")):
+            errors["student_id"] = "This field is invalid"
+
+        if errors:
+            raise serializers.ValidationError(errors)
+
         return data
 
     def update(self, instance, validated_data):
