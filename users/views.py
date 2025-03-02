@@ -4,8 +4,14 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from .serializers import *
-from .utils import send_verification_email
+from .serializers import (
+    SignupSerializer,
+    VerificationCodeSerializer,
+    LoginSerializer,
+    ProfileSerializer,
+)
+from .models import VerificationCode
+from .utils import send_verification_email, normalize_email
 from datetime import timedelta
 import random
 

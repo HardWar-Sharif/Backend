@@ -90,3 +90,11 @@ def validate_national_code(value):
 
 def validate_student_id(value):
     return len(value) == 9 or len(value) == 8
+
+
+def normalize_email(email):
+    email = email.lower()
+    username, domain = email.split("@")
+    if domain == "gmail.com":
+        username = username.replace(".", "")
+    return f"{username}@{domain}"
