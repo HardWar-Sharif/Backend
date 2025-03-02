@@ -4,14 +4,15 @@ from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.models import BaseUserManager
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils.timezone import now
+from .utils import normalize_email
 
 
 class UserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError("The Email field must be set")
-        email = self.normalize_email(email)
-        user = self.model(email=email, **extra_fields)
+        unique_email = normalize_email(email)
+        user = self.model(unique_email=unique_email, email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
         return user
@@ -30,7 +31,8 @@ class UserManager(BaseUserManager):
 
 class User(AbstractUser):
     username = None
-    email = models.EmailField(max_length=255, unique=True)
+    unique_email = models.EmailField(max_length=255, unique=True)
+    email = models.EmailField(max_length=255, blank=False, null=False)
     persian_first_name = models.CharField(max_length=50, blank=False, null=False)
     persian_last_name = models.CharField(max_length=50, blank=False, null=False)
     phone_number = models.CharField(max_length=11, blank=False, null=False)
@@ -42,7 +44,7 @@ class User(AbstractUser):
     data_to_sponsor = models.BooleanField(default=False, null=False)
     profile_completed = models.BooleanField(default=False, null=False)
 
-    USERNAME_FIELD = "email"
+    USERNAME_FIELD = "unique_email"
     REQUIRED_FIELDS = []
     objects = UserManager()
 

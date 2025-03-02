@@ -2,12 +2,13 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model, authenticate
 from rest_framework_simplejwt.tokens import AccessToken
 from users.models import VerificationCode
-from users.utils import (
+from .utils import (
     validate_english_name,
     validate_persian_name,
     validate_phone_number,
     validate_national_code,
     validate_student_id,
+    normalize_email,
 )
 from django.utils.timezone import now
 from datetime import timedelta
@@ -40,8 +41,9 @@ class SignupSerializer(serializers.ModelSerializer):
         return data
 
     def create(self, validated_data):
+        email = validated_data.get("email")
         user = User.objects.create_user(
-            email=validated_data.get("email"),
+            email=email,
             password=validated_data["password"],
         )
         return user
@@ -64,10 +66,10 @@ class LoginSerializer(serializers.Serializer):
         password = data.get("password")
 
         try:
-            User.objects.get(email=email)
+            User.objects.get(unique_email=normalize_email(email))
         except User.DoesNotExist:
             raise serializers.ValidationError("User does not exist")
-        user = authenticate(email=email, password=password)
+        user = authenticate(unique_email=normalize_email(email), password=password)
 
         if user:
             access = AccessToken.for_user(user)
