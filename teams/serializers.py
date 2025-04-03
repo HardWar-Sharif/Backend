@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from .models import Team, MemberShip
+from .models import Team, MemberShip, Component, PurchasedComponent
+from users.serializers import UserSerializer
 
 
 class CreateTeamSerializer(serializers.ModelSerializer):
@@ -80,7 +81,69 @@ class LeaveTeamSerializer(serializers.ModelSerializer):
         team.members.remove(user)
         return membership
 
+class ComponentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Component
+        fields = ['id', 'name', 'image_url', 'count', 'credit_cost', 'created_at', 'updated_at']
+
+
+class PurchasedComponentSerializer(serializers.ModelSerializer):
+    component = ComponentSerializer(read_only=True)
+    component_id = serializers.PrimaryKeyRelatedField(
+        write_only=True,
+        queryset=Component.objects.all(),
+        source='component'
+    )
+
+    class Meta:
+        model = PurchasedComponent
+        fields = ['id', 'component', 'component_id', 'quantity', 'delivered', 'purchased_at']
+        read_only_fields = ['delivered']
+
+
 class TeamSerializer(serializers.ModelSerializer):
+    members_details = UserSerializer(source='members', many=True, read_only=True)
+    purchased_components = PurchasedComponentSerializer(many=True, read_only=True)
+    
     class Meta:
         model = Team
-        fields = ['id', 'name', 'code', 'members', 'created_at', 'updated_at']
+        fields = ['id', 'name', 'code', 'members', 'members_details', 'credit', 'purchased_components', 'created_at', 'updated_at']
+        extra_kwargs = {
+            'members': {'write_only': True}
+        }
+
+
+class PurchaseComponentSerializer(serializers.Serializer):
+    component_id = serializers.PrimaryKeyRelatedField(queryset=Component.objects.all())
+    quantity = serializers.IntegerField(min_value=1, default=1)
+
+    def validate(self, attrs):
+        component = attrs['component_id']
+        quantity = attrs['quantity']
+        
+        # Check if component is available in requested quantity
+        if component.count < quantity:
+            raise serializers.ValidationError(f"Only {component.count} units available for {component.name}")
+        
+        # Check if team has enough credit
+        team = self.context['team']
+        total_cost = component.credit_cost * quantity
+        if team.credit < total_cost:
+            raise serializers.ValidationError(f"Not enough credit. Required: {total_cost}, Available: {team.credit}")
+        
+        return attrs
+
+
+class AddTeamCreditSerializer(serializers.Serializer):
+    amount = serializers.IntegerField(min_value=1)
+    all_teams = serializers.BooleanField(default=True)
+    team_id = serializers.PrimaryKeyRelatedField(queryset=Team.objects.all(), required=False)
+
+    def validate(self, attrs):
+        all_teams = attrs.get('all_teams')
+        team_id = attrs.get('team_id')
+        
+        if not all_teams and not team_id:
+            raise serializers.ValidationError("Team ID is required when not adding credit to all teams")
+            
+        return attrs

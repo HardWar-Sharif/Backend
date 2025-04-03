@@ -141,3 +141,19 @@ class ProfileSerializer(serializers.ModelSerializer):
         instance.profile_completed = True
         instance.save()
         return instance
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "email",
+            "first_name",
+            "last_name",
+            "persian_first_name",
+            "persian_last_name",
+            "university_name",
+            "department_name",
+        ]
+        read_only_fields = fields
