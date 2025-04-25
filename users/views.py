@@ -100,5 +100,5 @@ class MyTeamView(APIView):
                 {"message": "You are not a member of any team"},
                 status=status.HTTP_204_NO_CONTENT,
             )
-        serializer = TeamSerializer(teams, many=True)
+        serializer = TeamSerializer(teams.first(), many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
