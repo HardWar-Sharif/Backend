@@ -94,11 +94,11 @@ class MyTeamView(APIView):
 
     def get(self, request):
         user = request.user
-        teams = Team.objects.filter(members=user)
-        if not teams.exists():
+        team = Team.objects.filter(members=user)
+        if not team.exists():
             return Response(
                 {"message": "You are not a member of any team"},
                 status=status.HTTP_204_NO_CONTENT,
             )
-        serializer = TeamSerializer(teams.first(), many=True)
+        serializer = TeamSerializer(team.first())
         return Response(serializer.data, status=status.HTTP_200_OK)
