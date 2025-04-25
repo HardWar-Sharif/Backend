@@ -18,6 +18,7 @@ import random
 from teams.models import Team
 from teams.serializers import TeamSerializer
 
+
 class SignupView(APIView):
     def post(self, request):
         serializer = SignupSerializer(data=request.data)
@@ -87,6 +88,7 @@ class ProfileView(APIView):
             return Response({"message": "Profile updated successfully"})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+
 class MyTeamView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -95,9 +97,8 @@ class MyTeamView(APIView):
         teams = Team.objects.filter(members=user)
         if not teams.exists():
             return Response(
-                {"message": "You are not a member of any team"}, 
-                status=status.HTTP_404_NOT_FOUND
+                {"message": "You are not a member of any team"},
+                status=status.HTTP_204_NO_CONTENT,
             )
         serializer = TeamSerializer(teams, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
-    
