@@ -94,7 +94,7 @@ class MyTeamView(APIView):
 
     def get(self, request):
         user = request.user
-        teams = Team.objects.get(members=user)
+        teams = Team.objects.filter(members=user)
         if not teams.exists():
             return Response(
                 {"message": "You are not a member of any team"},
