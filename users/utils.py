@@ -5,11 +5,12 @@ from django.conf import settings
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from ssl import create_default_context
+from django.conf import settings
 
 SMTP_SERVER = "mail.hardwar-sharif.ir"
 SMTP_PORT = 465
 EMAIL_SENDER = "noreply@hardwar-sharif.ir"
-EMAIL_PASSWORD = "pFK@d!@Z#Ax["
+EMAIL_PASSWORD = settings.EMAIL_PASSWORD
 
 EMAIL_SENDER_ADDRESS = "noreply@hardwar-sharif.ir"
 EMAIL_SENDER_NAME = "HardWar"
