@@ -6,11 +6,10 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from .serializers import (
     SignupSerializer,
-    VerificationCodeSerializer,
     LoginSerializer,
     ProfileSerializer,
 )
-from .models import VerificationCode
+
 from .utils import send_verification_email, normalize_email
 from datetime import timedelta
 import random
@@ -24,6 +23,7 @@ class SignupView(APIView):
         serializer = SignupSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.save()
+            send_verification_email(user.email, user.verification_code)
             token = serializer.get_token(user)
             return Response(
                 {
@@ -37,36 +37,32 @@ class SignupView(APIView):
 
 
 class VerificationCodeView(APIView):
+    permission_classes = [IsAuthenticated]
+
     def post(self, request):
-        serializer = VerificationCodeSerializer(data=request.data)
-        if serializer.is_valid():
-            code, created = VerificationCode.objects.get_or_create(
-                email=serializer.validated_data.get("email"),
-                defaults={"verificationCode": random.randint(10000, 99999)},
-            )
-            if not created:
-                if code.updated_at < now() - timedelta(minutes=15):
-                    code.verificationCode = random.randint(10000, 99999)
-                    code.tryCount = 0
-                    code.updated_at = now()
-                    code.save()
-            if code.tryCount >= 3:
-                return Response(
-                    {"message": "Try again after 15 minutes"},
-                    status=status.HTTP_429_TOO_MANY_REQUESTS,
-                )
-            else:
-                send_verification_email(code.email, code.verificationCode)
-                code.tryCount += 1
-                code.save()
-                return Response(
-                    {"message": "Verification Code sent successfully"},
-                    status=status.HTTP_204_NO_CONTENT,
-                )
-        else:
+        user = request.user
+        if user.is_verified:
             return Response(
-                {"message": "Invalid email"},
-                status=status.HTTP_400_BAD_REQUEST,
+                {"message": "User already verified"}, status=status.HTTP_409_CONFLICT
+            )
+        if user.code_updated_at < now() - timedelta(minutes=15):
+            user.verification_code = random.randint(10000, 99999)
+            user.try_count = 0
+            user.updated_at = now()
+            user.save()
+
+        if user.try_count >= 3:
+            return Response(
+                {"message": "Try again after 15 minutes"},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        else:
+            send_verification_email(user.email, user.verification_code)
+            user.try_count += 1
+            user.save()
+            return Response(
+                {"message": "Verification Code sent successfully"},
+                status=status.HTTP_204_NO_CONTENT,
             )
 
 

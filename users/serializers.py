@@ -1,7 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model, authenticate
 from rest_framework_simplejwt.tokens import AccessToken
-from users.models import VerificationCode
 from .utils import (
     validate_english_name,
     validate_persian_name,
@@ -12,6 +11,7 @@ from .utils import (
 )
 from django.utils.timezone import now
 from datetime import timedelta
+import random
 
 User = get_user_model()
 
@@ -19,25 +19,15 @@ User = get_user_model()
 class SignupSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True)
     token = serializers.SerializerMethodField()
-    verificationCode = serializers.IntegerField(required=True)
 
     class Meta:
         model = User
-        fields = ["email", "password", "token", "verificationCode"]
+        fields = ["email", "password", "token"]
 
     def validate(self, data):
         email = data.get("email")
-        verificationCode = data.get("verificationCode")
-        try:
-            code = VerificationCode.objects.get(email=email)
-            if code.updated_at < now() - timedelta(minutes=15):
-                raise serializers.ValidationError("Verification code has expired")
-            if code.verificationCode != verificationCode:
-                raise serializers.ValidationError("Invalid verification code")
-        except:
-            raise serializers.ValidationError(
-                "Try to get the verification code before signup"
-            )
+        if User.objects.filter(unique_email=normalize_email(email)).exists():
+            raise serializers.ValidationError("This user already exists")
         return data
 
     def create(self, validated_data):
@@ -45,16 +35,14 @@ class SignupSerializer(serializers.ModelSerializer):
         user = User.objects.create_user(
             email=email,
             password=validated_data["password"],
+            verification_code=random.randint(10000, 99999),
+            try_count=1,
         )
         return user
 
     def get_token(self, user):
         access = AccessToken.for_user(user)
         return str(access)
-
-
-class VerificationCodeSerializer(serializers.Serializer):
-    email = serializers.EmailField(required=True)
 
 
 class LoginSerializer(serializers.Serializer):
