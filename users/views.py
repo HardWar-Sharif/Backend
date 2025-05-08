@@ -6,10 +6,10 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from .serializers import (
     SignupSerializer,
+    VerificationCodeSerializer,
     LoginSerializer,
     ProfileSerializer,
 )
-
 from .utils import send_verification_email, normalize_email
 from datetime import timedelta
 import random
@@ -36,10 +36,10 @@ class SignupView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class VerificationCodeView(APIView):
+class SendVerificationCodeView(APIView):
     permission_classes = [IsAuthenticated]
 
-    def post(self, request):
+    def get(self, request):
         user = request.user
         if user.is_verified:
             return Response(
@@ -63,6 +63,42 @@ class VerificationCodeView(APIView):
             return Response(
                 {"message": "Verification Code sent successfully"},
                 status=status.HTTP_204_NO_CONTENT,
+            )
+
+
+class VerificationStatusView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        return Response({"is_verified": user.is_verified}, status=status.HTTP_200_OK)
+
+
+class VerifyView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        if user.updated_at < now() - timedelta(minutes=15):
+            return Response(
+                {"message": "Verification Code has expired"},
+                status=status.HTTP_406_NOT_ACCEPTABLE,
+            )
+
+        serializer = VerificationCodeSerializer(data=request.data)
+        if serializer.is_valid():
+            if (
+                serializer.validated_data.get("verification_code")
+                == user.verification_code
+            ):
+                user.is_verified = True
+                return Response(
+                    {"message": "User validated successfully"},
+                    status=status.HTTP_200_OK,
+                )
+            return Response(
+                {"message": "Validation Code is not correct"},
+                status=status.HTTP_406_NOT_ACCEPTABLE,
             )
 
 
