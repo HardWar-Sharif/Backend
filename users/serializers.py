@@ -43,6 +43,10 @@ class SignupSerializer(serializers.ModelSerializer):
     def get_token(self, user):
         access = AccessToken.for_user(user)
         return str(access)
+    
+    
+class VerificationCodeSerializer(serializers.Serializer):
+    verification_code = serializers.IntegerField(required=True)
 
 
 class LoginSerializer(serializers.Serializer):
