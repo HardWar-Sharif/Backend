@@ -43,6 +43,12 @@ class User(AbstractUser):
     courses_list = ArrayField(models.CharField(max_length=10), blank=True, null=True)
     data_to_sponsor = models.BooleanField(default=False, null=False)
     profile_completed = models.BooleanField(default=False, null=False)
+    verification_code = models.PositiveIntegerField(
+        validators=[MinValueValidator(10000), MaxValueValidator(99999)], null=True
+    )
+    code_updated_at = models.DateTimeField(default=now, null=False, blank=False)
+    try_count = models.PositiveIntegerField(default=0)
+    is_verified = models.BooleanField(default=False, null=False)
 
     USERNAME_FIELD = "unique_email"
     REQUIRED_FIELDS = []
@@ -53,12 +59,3 @@ class User(AbstractUser):
 
     def is_completed(self):
         return self.profile_completed
-
-
-class VerificationCode(models.Model):
-    email = models.EmailField(max_length=255, primary_key=True)
-    verificationCode = models.PositiveIntegerField(
-        validators=[MinValueValidator(10000), MaxValueValidator(99999)]
-    )
-    updated_at = models.DateTimeField(default=now, null=False, blank=False)
-    tryCount = models.PositiveIntegerField(default=0)
