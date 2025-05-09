@@ -48,7 +48,7 @@ class SendVerificationCodeView(APIView):
         if user.code_updated_at < now() - timedelta(minutes=15):
             user.verification_code = random.randint(10000, 99999)
             user.try_count = 0
-            user.updated_at = now()
+            user.code_updated_at = now()
             user.save()
 
         if user.try_count >= 3:
@@ -79,7 +79,7 @@ class VerifyView(APIView):
 
     def post(self, request):
         user = request.user
-        if user.updated_at < now() - timedelta(minutes=15):
+        if user.code_updated_at < now() - timedelta(minutes=15):
             return Response(
                 {"message": "Verification Code has expired"},
                 status=status.HTTP_406_NOT_ACCEPTABLE,
