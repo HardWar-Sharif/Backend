@@ -92,12 +92,13 @@ class VerifyView(APIView):
                 == user.verification_code
             ):
                 user.is_verified = True
+                user.save()
                 return Response(
-                    {"message": "User validated successfully"},
+                    {"message": "User verified successfully"},
                     status=status.HTTP_200_OK,
                 )
             return Response(
-                {"message": "Validation Code is not correct"},
+                {"message": "Verification Code is not correct"},
                 status=status.HTTP_406_NOT_ACCEPTABLE,
             )
 
