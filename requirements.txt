@@ -14,6 +14,7 @@ python-dotenv==1.0.1
 requests==2.32.3
 sqlparse==0.5.2
 gunicorn==21.2.0
+whitenoise==6.9.0
 
 # Google Sheets API
 google-api-python-client==2.118.0
