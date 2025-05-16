@@ -5,7 +5,6 @@ from django.conf import settings
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from ssl import create_default_context
-from django.conf import settings
 
 SMTP_SERVER = "mail.hardwar-sharif.ir"
 SMTP_PORT = 465

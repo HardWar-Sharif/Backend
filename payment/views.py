@@ -1,10 +1,13 @@
 import requests
 from django.shortcuts import render
-from .serializers import PaymentCallbackSerializer
+from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from users.permissions import IsVerified
+from django.conf import settings
+from .serializers import PaymentSerializer, PaymentCallbackSerializer
+from .models import Transaction
 
 
 class PaymentView(APIView):
@@ -12,42 +15,59 @@ class PaymentView(APIView):
 
     def post(self, request):
         user = request.user
-        response = requests.post(
-            "http://localhost:4000/transaction",
-            json={
-                "user_id": user.id,
-                "to_pay_amount": 1000,
-                "discount_amount": 0,
-                "description": "Hardwar Register",
-                "buying_goods": ["hardwar-ticket"],
-                "name": f"{user.first_name} {user.last_name}",
-                "phone": user.phone_number,
-                "mail": user.email,
-                "callback_url": "https://api.hardwar-sharif.ir/api/users/pay-result",
-            },
-            timeout=10,
-        )
+        serializer = PaymentSerializer(data=request.data)
+        if serializer.is_valid():
+            response = requests.post(
+                "https://payment.zarinpal.com/pg/v4/payment/request.json",
+                json={
+                    "merchant_id": settings.MERCHANT_ID,
+                    "amount": 1000,
+                    "callback_url": "https://hardwar-sharif.ir/dashboard",
+                    "description": "Hardwar Register",
+                    "metadata": {"mobile": user.phone_number, "email": user.email},
+                },
+                timeout=10,
+            )
 
-        if response.status_code == 201:
-            return Response(response.json(), status=200)
+            data = response.json().get("data")
+            if "code" in data and data["code"] == 100:
+                transaction = Transaction.objects.create(
+                    authority=data["authority"], user=user, amount=1000
+                )
+                return Response(response.json(), status=200)
+            else:
+                return Response(
+                    {"error": "Payment service failed"},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
         else:
             return Response(
                 {"error": "Payment service failed"}, status=status.HTTP_502_BAD_GATEWAY
             )
 
-
-class PaymentCallbackView(APIView):
-    def post(self, request):
-        print(request)
-        serializer = PaymentCallbackSerializer(data=request.data)
-        if serializer.is_valid():
-            order_id = serializer.validated_data.get("order_id")
-
-        response = requests.get(
-            f"http://localhost:4000/transaction?order_id={order_id}", timeout=10
+    def get(self, request):
+        user = request.user
+        transaction = (
+            Transaction.objects.filter(user=user).order_by("-create_at").first()
+        )
+        response = requests.post(
+            "https://payment.zarinpal.com/pg/v4/payment/verify.json",
+            headers={"accept": "application/json", "content-type": "application/json"},
+            json={
+                "merchant_id": settings.MERCHANT_ID,
+                "amount": 1000,
+                "authority": transaction.authority,
+            },
+            timeout=10,
         )
 
-        if response.get("status") == "success":
-            return Response(
-                {"message": "Payment verified successfully"}, status=status.HTTP_200_OK
-            )
+        data = response.json().get("data")
+        if "code" in data and data["code"] == 100:
+            transaction.ref_id = data["ref_id"]
+            transaction.card_pan = data["card_pan"]
+            transaction.card_hash = data["card_hash"]
+            transaction.status = "success"
+            transaction.save()
+        else:
+            transaction.status = "failed"
+            transaction.save()

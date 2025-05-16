@@ -15,11 +15,7 @@ services:
     networks:
       - my-net
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB} || exit 1",
-        ]
+      test: ["CMD-SHELL", "pg_isready -U hardwaradmin"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -48,6 +44,7 @@ services:
       - POSTGRES_PORT=${POSTGRES_PORT}
       - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
       - DJANGO_DEBUG=${DJANGO_DEBUG}
+      - ALL_PROXY=socks5h://127.0.0.1:7799
     depends_on:
       db:
         condition: service_healthy
@@ -58,6 +55,24 @@ services:
       resources:
         limits:
           memory: 512M
+
+  payment:
+    image: registry.hamdocker.ir/hard-war/payment:latest
+    container_name: hardwar_pay
+    networks:
+      - my-net
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - DATABASE_URL=host=db user=hardwaradmin password=H@rdVV@r5202 dbname=hardwardb port=5432
+      - LISTEN_ADDRESS=0.0.0.0:4000
+      - ZARINPAL_MERCHANT_ID=b77b32fd-54b8-450c-9788-83d12937ceb3
+      - GIN_MODE=debug
+      - LOG_LEVEL=trace
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:
