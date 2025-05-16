@@ -47,6 +47,9 @@ class PaymentView(APIView):
 
     def get(self, request):
         user = request.user
+        if user.has_paid:
+            return Response({"has_paid": user.has_paid}, status=status.HTTP_200_OK)
+
         transaction = (
             Transaction.objects.filter(user=user).order_by("-create_at").first()
         )
@@ -68,6 +71,10 @@ class PaymentView(APIView):
             transaction.card_hash = data["card_hash"]
             transaction.status = "success"
             transaction.save()
+            user.has_paid = True
+            user.save()
         else:
             transaction.status = "failed"
             transaction.save()
+
+        return Response({"has_paid": user.has_paid}, status=status.HTTP_200_OK)
