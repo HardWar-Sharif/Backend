@@ -16,6 +16,7 @@ import random
 
 from teams.models import Team
 from teams.serializers import TeamSerializer
+from .permissions import IsVerified
 
 
 class SignupView(APIView):
@@ -112,7 +113,11 @@ class LoginView(APIView):
 
 
 class ProfileView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsVerified]
+
+    def get(self, request):
+        serializer = ProfileSerializer(request.user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     def put(self, request):
         serializer = ProfileSerializer(instance=request.user, data=request.data)
