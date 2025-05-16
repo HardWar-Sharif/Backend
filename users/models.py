@@ -49,6 +49,7 @@ class User(AbstractUser):
     code_updated_at = models.DateTimeField(default=now, null=False, blank=False)
     try_count = models.PositiveIntegerField(default=0)
     is_verified = models.BooleanField(default=False, null=False)
+    has_paid = models.BooleanField(default=False, null=False)
 
     USERNAME_FIELD = "unique_email"
     REQUIRED_FIELDS = []
