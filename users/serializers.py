@@ -135,6 +135,19 @@ class ProfileSerializer(serializers.ModelSerializer):
         return instance
 
 
+class ProfileRetrieveSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = [
+            "email",
+            "first_name",
+            "last_name",
+            "persian_first_name",
+            "persian_last_name",
+            "is_completed",
+        ]
+
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
