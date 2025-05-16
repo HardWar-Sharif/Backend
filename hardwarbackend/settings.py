@@ -20,6 +20,9 @@ load_dotenv()
 # Email host configuration
 EMAIL_PASSWORD = os.getenv("EMAIL_PASSWORD")
 
+# Zarinpal payment id
+MERCHANT_ID = os.getenv("MERCHANT_ID")
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
