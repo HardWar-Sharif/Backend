@@ -9,6 +9,7 @@ from .serializers import (
     VerificationCodeSerializer,
     LoginSerializer,
     ProfileSerializer,
+    ProfileRetrieveSerializer,
 )
 from .utils import send_verification_email, normalize_email
 from datetime import timedelta
@@ -116,7 +117,7 @@ class ProfileView(APIView):
     permission_classes = [IsAuthenticated, IsVerified]
 
     def get(self, request):
-        serializer = ProfileSerializer(request.user)
+        serializer = ProfileRetrieveSerializer(request.user)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def put(self, request):
