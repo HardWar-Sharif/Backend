@@ -10,9 +10,7 @@ class DiscountCode(models.Model):
 class Transaction(models.Model):
     authority = models.CharField(max_length=50, unique=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=False)
-    discount = models.ForeignKey(
-        DiscountCode, on_delete=models.CASCADE, null=False, blank=True
-    )
+    discount = models.ForeignKey(DiscountCode, on_delete=models.CASCADE, null=True)
     amount = models.IntegerField(null=False, blank=False)
     ref_id = models.IntegerField(null=True)
     card_pan = models.CharField(max_length=16, null=True)

@@ -17,14 +17,14 @@ class PaymentView(APIView):
         user = request.user
         serializer = PaymentSerializer(data=request.data)
         if serializer.is_valid():
-            discount_amount = 0
-            discount_code = serializer.validated_data.get("discount_code")
-            if discount_code and discount_code != "":
-                discount = DiscountCode.objects.get(code=discount_code)
-                if discount:
-                    discount_amount = discount.discount_amount
-            amount = settings.BASE_PRICE - discount_amount        
-            
+            discount = None
+            discount_code = serializer.validated_data.get("discount_code", "")
+            if discount_code != "":
+                discount = DiscountCode.objects.filter(code=discount_code).first()
+            amount = settings.BASE_PRICE
+            if discount:
+                amount -= discount.discount_amount
+
             response = requests.post(
                 "https://payment.zarinpal.com/pg/v4/payment/request.json",
                 json={
@@ -40,7 +40,10 @@ class PaymentView(APIView):
             data = response.json().get("data")
             if "code" in data and data["code"] == 100:
                 transaction = Transaction.objects.create(
-                    authority=data["authority"], user=user, amount=amount, discount=discount_code or ""
+                    authority=data["authority"],
+                    user=user,
+                    amount=int(amount),
+                    discount=discount,
                 )
                 return Response(response.json(), status=200)
             else:
