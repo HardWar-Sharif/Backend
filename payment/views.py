@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from users.permissions import IsVerified
 from django.conf import settings
 from .serializers import PaymentSerializer, PaymentCallbackSerializer
-from .models import Transaction
+from .models import Transaction, DiscountCode
 
 
 class PaymentView(APIView):
@@ -17,11 +17,19 @@ class PaymentView(APIView):
         user = request.user
         serializer = PaymentSerializer(data=request.data)
         if serializer.is_valid():
+            discount_amount = 0
+            discount_code = serializer.validated_data.get("discount_code")
+            if discount_code and discount_code != "":
+                discount = DiscountCode.objects.get(code=discount_code)
+                if discount:
+                    discount_amount = discount.discount_amount
+            amount = settings.BASE_PRICE - discount_amount        
+            
             response = requests.post(
                 "https://payment.zarinpal.com/pg/v4/payment/request.json",
                 json={
                     "merchant_id": settings.MERCHANT_ID,
-                    "amount": 10000,
+                    "amount": int(amount),
                     "callback_url": "https://hardwar-sharif.ir/dashboard",
                     "description": "Hardwar Register",
                     "metadata": {"mobile": user.phone_number, "email": user.email},
@@ -32,7 +40,7 @@ class PaymentView(APIView):
             data = response.json().get("data")
             if "code" in data and data["code"] == 100:
                 transaction = Transaction.objects.create(
-                    authority=data["authority"], user=user, amount=1000
+                    authority=data["authority"], user=user, amount=amount, discount=discount_code or ""
                 )
                 return Response(response.json(), status=200)
             else:
@@ -51,30 +59,30 @@ class PaymentView(APIView):
             return Response({"has_paid": user.has_paid}, status=status.HTTP_200_OK)
 
         transaction = (
-            Transaction.objects.filter(user=user).order_by("-create_at").first()
+            Transaction.objects.filter(user=user).order_by("-created_at").first()
         )
-        response = requests.post(
-            "https://payment.zarinpal.com/pg/v4/payment/verify.json",
-            headers={"accept": "application/json", "content-type": "application/json"},
-            json={
-                "merchant_id": settings.MERCHANT_ID,
-                "amount": 1000,
-                "authority": transaction.authority,
-            },
-            timeout=10,
-        )
+        if transaction:
+            response = requests.post(
+                "https://payment.zarinpal.com/pg/v4/payment/verify.json",
+                json={
+                    "merchant_id": settings.MERCHANT_ID,
+                    "amount": transaction.amount,
+                    "authority": transaction.authority,
+                },
+                timeout=10,
+            )
 
-        data = response.json().get("data")
-        if "code" in data and data["code"] == 100:
-            transaction.ref_id = data["ref_id"]
-            transaction.card_pan = data["card_pan"]
-            transaction.card_hash = data["card_hash"]
-            transaction.status = "success"
-            transaction.save()
-            user.has_paid = True
-            user.save()
-        else:
-            transaction.status = "failed"
-            transaction.save()
+            data = response.json().get("data")
+            if "code" in data and data["code"] == 100:
+                transaction.ref_id = data["ref_id"]
+                transaction.card_pan = data["card_pan"]
+                transaction.card_hash = data["card_hash"]
+                transaction.status = "success"
+                transaction.save()
+                user.has_paid = True
+                user.save()
+            else:
+                transaction.status = "failed"
+                transaction.save()
 
         return Response({"has_paid": user.has_paid}, status=status.HTTP_200_OK)
