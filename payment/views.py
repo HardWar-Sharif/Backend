@@ -9,6 +9,8 @@ from django.conf import settings
 from .serializers import PaymentSerializer, PaymentCallbackSerializer
 from .models import Transaction
 
+import json
+
 
 class PaymentView(APIView):
     permission_classes = [IsAuthenticated, IsVerified]
@@ -22,7 +24,7 @@ class PaymentView(APIView):
             data = {
                 "merchant_id": settings.MERCHANT_ID,
                 "amount": 1000,
-                "callback_url": "https://hardwar-sharif.ir/request.json",
+                "callback_url": "https://hardwar-sharif.ir/profile",
                 "description": "Test",
                 "metadata": {"mobile": "09216652342", "email": "test@gmail.com"},
             }
@@ -30,7 +32,7 @@ class PaymentView(APIView):
             response = requests.post(url, headers=headers, data=json.dumps(data))
 
             if response.status_code == 200:
-                return response.json()
+                return Response(response.json(), status=status.HTTP_200_OK)
             else:
                 return Response(
                     {
@@ -38,7 +40,7 @@ class PaymentView(APIView):
                         "status_code": response.status_code,
                         "message": response.text,
                     },
-                    status=status.HTTP_200_OK,
+                    status=500,
                 )
             # response = requests.post(
             #     "https://payment.zarinpal.com/pg/v4/payment/request.json",
