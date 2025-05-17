@@ -17,29 +17,52 @@ class PaymentView(APIView):
         user = request.user
         serializer = PaymentSerializer(data=request.data)
         if serializer.is_valid():
-            response = requests.post(
-                "https://payment.zarinpal.com/pg/v4/payment/request.json",
-                json={
-                    "merchant_id": settings.MERCHANT_ID,
-                    "amount": 1000,
-                    "callback_url": "https://hardwar-sharif.ir/dashboard",
-                    "description": "Hardwar Register",
-                    "metadata": {"mobile": user.phone_number, "email": user.email},
-                },
-                timeout=10,
-            )
+            url = "https://payment.zarinpal.com/pg/v4/payment/request.json"
+            headers = {"accept": "application/json", "content-type": "application/json"}
+            data = {
+                "merchant_id": settings.MERCHANT_ID,
+                "amount": 1000,
+                "callback_url": "https://hardwar-sharif.ir/request.json",
+                "description": "Test",
+                "metadata": {"mobile": "09216652342", "email": "test@gmail.com"},
+            }
 
-            data = response.json().get("data")
-            if "code" in data and data["code"] == 100:
-                transaction = Transaction.objects.create(
-                    authority=data["authority"], user=user, amount=1000
-                )
-                return Response(response.json(), status=200)
+            response = requests.post(url, headers=headers, data=json.dumps(data))
+
+            if response.status_code == 200:
+                return response.json()
             else:
                 return Response(
-                    {"error": "Payment service failed"},
-                    status=status.HTTP_502_BAD_GATEWAY,
+                    {
+                        "error": True,
+                        "status_code": response.status_code,
+                        "message": response.text,
+                    },
+                    status=status.HTTP_200_OK,
                 )
+            # response = requests.post(
+            #     "https://payment.zarinpal.com/pg/v4/payment/request.json",
+            #     json={
+            #         "merchant_id": settings.MERCHANT_ID,
+            #         "amount": 1000,
+            #         "callback_url": "https://hardwar-sharif.ir/dashboard",
+            #         "description": "Hardwar Register",
+            #         "metadata": {"mobile": user.phone_number, "email": user.email},
+            #     },
+            #     timeout=10,
+            # )
+
+            # data = response.json().get("data")
+            # if "code" in data and data["code"] == 100:
+            #     transaction = Transaction.objects.create(
+            #         authority=data["authority"], user=user, amount=1000
+            #     )
+            #     return Response(response.json(), status=200)
+            # else:
+            #     return Response(
+            #         {"error": "Payment service failed"},
+            #         status=status.HTTP_502_BAD_GATEWAY,
+            #     )
         else:
             return Response(
                 {"error": "Payment service failed"}, status=status.HTTP_502_BAD_GATEWAY
