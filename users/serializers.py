@@ -66,7 +66,11 @@ class LoginSerializer(serializers.Serializer):
 
         if user:
             access = AccessToken.for_user(user)
-            return {"email": user.email, "token": str(access)}
+            return {
+                "email": user.email,
+                "token": str(access),
+                "is_verified": user.is_verified,
+            }
         raise serializers.ValidationError("Wrong password")
 
 
