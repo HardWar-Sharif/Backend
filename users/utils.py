@@ -6,12 +6,14 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from ssl import create_default_context
 
-SMTP_SERVER = "mail.hardwar-sharif.ir"
+# SMTP_SERVER = "mail.hardwar-sharif.ir"
+SMTP_SERVER = "smtp.c1.liara.email"
 SMTP_PORT = 465
-EMAIL_SENDER = "noreply@hardwar-sharif.ir"
+EMAIL_USERNAME = "funny_allen_ig8o3k"
 EMAIL_PASSWORD = settings.EMAIL_PASSWORD
 
-EMAIL_SENDER_ADDRESS = "noreply@hardwar-sharif.ir"
+# EMAIL_SENDER_ADDRESS = "noreply@hardwar-sharif.ir"
+EMAIL_SENDER_ADDRESS = "noreply@mail.hardwar-sharif.ir"
 EMAIL_SENDER_NAME = "HardWar"
 
 EMAIL_SUBJECT = "کد تایید آدرس ایمیل - هاردوار"
@@ -42,7 +44,7 @@ def send_email(to_address, subject, body):
         context = create_default_context()
 
         with smtplib.SMTP_SSL(SMTP_SERVER, SMTP_PORT, context=context) as server:
-            server.login(EMAIL_SENDER, EMAIL_PASSWORD)
+            server.login(EMAIL_USERNAME, EMAIL_PASSWORD)
 
             msg = MIMEMultipart()
             msg["From"] = f"{EMAIL_SENDER_NAME} <{EMAIL_SENDER_ADDRESS}>"
