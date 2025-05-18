@@ -9,6 +9,7 @@ from .serializers import (
     LoginSerializer,
     ProfileSerializer,
     ProfileRetrieveSerializer,
+    VerificationCodeSerializer,
 )
 from .utils import send_verification_email, normalize_email
 from datetime import timedelta
