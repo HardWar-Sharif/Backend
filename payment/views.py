@@ -6,7 +6,6 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from users.permissions import IsVerified, IsCompleted
 from django.conf import settings
-from .serializers import DiscountSerializer, PaymentResultSerializer
 from .models import Transaction, DiscountCode
 
 
@@ -38,7 +37,7 @@ class PaymentView(APIView):
                 json={
                     "merchant_id": settings.MERCHANT_ID,
                     "amount": int(amount),
-                    "callback_url": "https://hardwar-sharif.ir/dashboard",
+                    "callback_url": "http://localhost:8000/payment-result",
                     "description": "Hardwar Register",
                     "metadata": {"mobile": user.phone_number, "email": user.email},
                 },
