@@ -12,6 +12,7 @@ from .utils import (
 from django.utils.timezone import now
 from datetime import timedelta
 import random
+from teams.models import Team
 
 User = get_user_model()
 
@@ -43,8 +44,8 @@ class SignupSerializer(serializers.ModelSerializer):
     def get_token(self, user):
         access = AccessToken.for_user(user)
         return str(access)
-    
-    
+
+
 class VerificationCodeSerializer(serializers.Serializer):
     verification_code = serializers.IntegerField(required=True)
 
@@ -136,6 +137,8 @@ class ProfileSerializer(serializers.ModelSerializer):
 
 
 class ProfileRetrieveSerializer(serializers.ModelSerializer):
+    has_team = serializers.SerializerMethodField()
+
     class Meta:
         model = User
         fields = [
@@ -144,8 +147,22 @@ class ProfileRetrieveSerializer(serializers.ModelSerializer):
             "last_name",
             "persian_first_name",
             "persian_last_name",
+            "phone_number",
+            "national_code",
+            "university_name",
+            "department_name",
+            "student_id",
+            "courses_list",
+            "data_to_sponsor",
+            "is_verified",
             "is_completed",
+            "has_paid",
+            "has_team",
         ]
+
+    def get_has_team(self, user):
+        team = Team.objects.filter(members=user)
+        return team.exists()
 
 
 class UserSerializer(serializers.ModelSerializer):
