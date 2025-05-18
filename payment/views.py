@@ -110,6 +110,6 @@ class DiscountView(APIView):
         discount = DiscountCode.objects.filter(code=discount_code.lower()).first()
         if discount:
             return Response(
-                {"discount_amount": int(discount)}, status=status.HTTP_200_OK
+                {"discount_amount": int(discount.discount_amount)}, status=status.HTTP_200_OK
             )
         return Response({"discount_amount": 0}, status=status.HTTP_404_NOT_FOUND)
