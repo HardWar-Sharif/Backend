@@ -20,47 +20,39 @@ class PaymentView(APIView):
 
     def post(self, request):
         user = request.user
-        serializer = PaymentSerializer(data=request.data)
-        if serializer.is_valid():
-            discount = None
-            discount_code = serializer.validated_data.get("discount_code", "")
-            if discount_code != "":
-                discount = DiscountCode.objects.filter(
-                    code=discount_code.lower()
-                ).first()
-            amount = settings.BASE_PRICE
-            if discount:
-                amount -= discount.discount_amount
+        discount = None
+        discount_code = request.GET.get("discount_code", "")
+        if discount_code != "":
+            discount = DiscountCode.objects.filter(code=discount_code.lower()).first()
+        amount = settings.BASE_PRICE
+        if discount:
+            amount -= discount.discount_amount
 
-            response = requests.post(
-                "https://payment.zarinpal.com/pg/v4/payment/request.json",
-                json={
-                    "merchant_id": settings.MERCHANT_ID,
-                    "amount": int(amount),
-                    "callback_url": "http://localhost:8000/payment-result",
-                    "description": "Hardwar Register",
-                    "metadata": {"mobile": user.phone_number, "email": user.email},
-                },
-                timeout=10,
+        response = requests.post(
+            "https://payment.zarinpal.com/pg/v4/payment/request.json",
+            json={
+                "merchant_id": settings.MERCHANT_ID,
+                "amount": int(amount),
+                "callback_url": "http://localhost:8000/payment-result",
+                "description": "Hardwar Register",
+                "metadata": {"mobile": user.phone_number, "email": user.email},
+            },
+            timeout=10,
+        )
+
+        data = response.json().get("data")
+        if "code" in data and data["code"] == 100:
+            transaction = Transaction.objects.create(
+                authority=data["authority"],
+                user=user,
+                amount=int(amount),
+                discount=discount,
             )
-
-            data = response.json().get("data")
-            if "code" in data and data["code"] == 100:
-                transaction = Transaction.objects.create(
-                    authority=data["authority"],
-                    user=user,
-                    amount=int(amount),
-                    discount=discount,
-                )
-                return Response(response.json(), status=200)
-            else:
-                return Response(
-                    {"error": "Payment service failed"},
-                    status=status.HTTP_502_BAD_GATEWAY,
-                )
+            return Response(response.json(), status=200)
         else:
             return Response(
-                {"error": "Payment service failed"}, status=status.HTTP_502_BAD_GATEWAY
+                {"error": "Payment service failed"},
+                status=status.HTTP_502_BAD_GATEWAY,
             )
 
     def get(self, request):
@@ -68,8 +60,6 @@ class PaymentView(APIView):
         if user.has_paid:
             return Response({"has_paid": user.has_paid}, status=status.HTTP_200_OK)
 
-        # serializer = PaymentResultSerializer(data=request.data)
-        # if serializer.is_valid():
         transaction = Transaction.objects.filter(
             user=user, authority=request.GET.get("authority", "")
         ).first()
@@ -104,12 +94,11 @@ class DiscountView(APIView):
     permission_classes = [IsAuthenticated, IsVerified, IsCompleted]
 
     def get(self, request):
-        # serializer = DiscountSerializer(data=request.data)
-        # if serializer.is_valid():
         discount_code = request.GET.get("discount_code", None)
         discount = DiscountCode.objects.filter(code=discount_code.lower()).first()
         if discount:
             return Response(
-                {"discount_amount": int(discount.discount_amount)}, status=status.HTTP_200_OK
+                {"discount_amount": int(discount.discount_amount)},
+                status=status.HTTP_200_OK,
             )
         return Response({"discount_amount": 0}, status=status.HTTP_404_NOT_FOUND)
