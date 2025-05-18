@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from users.permissions import IsVerified
+from users.permissions import IsVerified, IsCompleted
 from django.conf import settings
 from .serializers import PaymentSerializer, PaymentCallbackSerializer
 from .models import Transaction, DiscountCode
@@ -12,6 +12,12 @@ from .models import Transaction, DiscountCode
 
 class PaymentView(APIView):
     permission_classes = [IsAuthenticated, IsVerified]
+
+    def get_permissions(self):
+        permissions = [IsAuthenticated(), IsVerified()]
+        if self.request.method == "POST":
+            permissions.append(IsCompleted())
+        return permissions
 
     def post(self, request):
         user = request.user
