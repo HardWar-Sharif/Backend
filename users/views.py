@@ -6,7 +6,6 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from .serializers import (
     SignupSerializer,
-    VerificationCodeSerializer,
     LoginSerializer,
     ProfileSerializer,
     ProfileRetrieveSerializer,
@@ -66,14 +65,6 @@ class SendVerificationCodeView(APIView):
                 {"message": "Verification Code sent successfully"},
                 status=status.HTTP_204_NO_CONTENT,
             )
-
-
-class VerificationStatusView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        user = request.user
-        return Response({"is_verified": user.is_verified}, status=status.HTTP_200_OK)
 
 
 class VerifyView(APIView):

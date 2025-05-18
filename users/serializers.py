@@ -46,10 +46,6 @@ class SignupSerializer(serializers.ModelSerializer):
         return str(access)
 
 
-class VerificationCodeSerializer(serializers.Serializer):
-    verification_code = serializers.IntegerField(required=True)
-
-
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
     password = serializers.CharField(write_only=True, required=True)
