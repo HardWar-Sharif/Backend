@@ -75,7 +75,7 @@ class PaymentView(APIView):
             )
 
             data = response.json().get("data")
-            if "code" in data and data["code"] == 100:
+            if "message" in data and data["message"] == "Verified":
                 transaction.ref_id = data["ref_id"]
                 transaction.card_pan = data["card_pan"]
                 transaction.card_hash = data["card_hash"]
