@@ -57,11 +57,11 @@ def send_email(to_address, subject, body):
 
 
 def validate_persian_name(value):
-    return bool(re.match(r"^[\u0621-\u0651\u066B-\u06CC\s]+$", value))
+    return bool(re.match(r"^[\u0621-\u0651\u066B-\u06CC\u200c\s]+$", value))
 
 
 def validate_english_name(value):
-    return bool(re.match(r"^[a-zA-Z\s]+$", value))
+    return bool(re.match(r"^[a-zA-Z\s\-\.]+$", value))
 
 
 def validate_phone_number(value):

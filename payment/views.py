@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from users.permissions import IsVerified, IsCompleted
 from django.conf import settings
-from .serializers import PaymentSerializer, PaymentCallbackSerializer
+from .serializers import DiscountSerializer, PaymentResultSerializer
 from .models import Transaction, DiscountCode
 
 
@@ -26,7 +26,9 @@ class PaymentView(APIView):
             discount = None
             discount_code = serializer.validated_data.get("discount_code", "")
             if discount_code != "":
-                discount = DiscountCode.objects.filter(code=discount_code).first()
+                discount = DiscountCode.objects.filter(
+                    code=discount_code.lower()
+                ).first()
             amount = settings.BASE_PRICE
             if discount:
                 amount -= discount.discount_amount
@@ -67,9 +69,11 @@ class PaymentView(APIView):
         if user.has_paid:
             return Response({"has_paid": user.has_paid}, status=status.HTTP_200_OK)
 
-        transaction = (
-            Transaction.objects.filter(user=user).order_by("-created_at").first()
-        )
+        # serializer = PaymentResultSerializer(data=request.data)
+        # if serializer.is_valid():
+        transaction = Transaction.objects.filter(
+            user=user, authority=request.GET.get("authority", "")
+        ).first()
         if transaction:
             response = requests.post(
                 "https://payment.zarinpal.com/pg/v4/payment/verify.json",
@@ -95,3 +99,18 @@ class PaymentView(APIView):
                 transaction.save()
 
         return Response({"has_paid": user.has_paid}, status=status.HTTP_200_OK)
+
+
+class DiscountView(APIView):
+    permission_classes = [IsAuthenticated, IsVerified, IsCompleted]
+
+    def get(self, request):
+        # serializer = DiscountSerializer(data=request.data)
+        # if serializer.is_valid():
+        discount_code = request.GET.get("discount_code", None)
+        discount = DiscountCode.objects.filter(code=discount_code.lower()).first()
+        if discount:
+            return Response(
+                {"discount_amount": int(discount)}, status=status.HTTP_200_OK
+            )
+        return Response({"discount_amount": 0}, status=status.HTTP_404_NOT_FOUND)
