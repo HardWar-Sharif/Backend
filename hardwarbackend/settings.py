@@ -22,7 +22,7 @@ EMAIL_PASSWORD = os.getenv("EMAIL_PASSWORD")
 
 # Zarinpal payment id
 MERCHANT_ID = os.getenv("MERCHANT_ID")
-BASE_PRICE = 3000000  # 3 Million Rials
+BASE_PRICE = 4000000  # 4 Million Rials
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
