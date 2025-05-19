@@ -75,11 +75,11 @@ class PaymentView(APIView):
             )
 
             data = response.json().get("data")
-            return Response(response.json(), status=200)
             if "message" in data and data["message"] == "Verified":
                 transaction.ref_id = data["ref_id"]
                 transaction.card_pan = data["card_pan"]
                 transaction.card_hash = data["card_hash"]
+                transaction.fee = data["fee"]
                 transaction.status = "success"
                 transaction.save()
                 user.has_paid = True
