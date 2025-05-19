@@ -33,7 +33,7 @@ class PaymentView(APIView):
             json={
                 "merchant_id": settings.MERCHANT_ID,
                 "amount": int(amount),
-                "callback_url": "http://localhost:5173/payment-result",
+                "callback_url": "https://hardwar-sharif.ir/payment-result",
                 "description": "Hardwar Register",
                 "metadata": {"mobile": user.phone_number, "email": user.email},
             },
