@@ -5,6 +5,7 @@ from django.contrib.auth.models import BaseUserManager
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils.timezone import now
 from .utils import normalize_email
+from django.conf import settings
 
 
 class UserManager(BaseUserManager):
@@ -60,3 +61,18 @@ class User(AbstractUser):
 
     def is_completed(self):
         return self.profile_completed
+
+
+def user_attachment_upload_to(instance, filename):
+    import os
+    _, ext = os.path.splitext(filename)
+    return f"user_attachments/{instance.user.unique_email}{ext}"
+
+
+class UserAttachment(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='attachment')
+    file = models.FileField(upload_to=user_attachment_upload_to)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.email} Attachment"
