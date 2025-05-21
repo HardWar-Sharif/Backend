@@ -14,10 +14,11 @@ class QuestionsListView(APIView):
 
     def get(self, request):
         try:
-            phase = Phase.objects.get(number=settings.PHASE)
             question_numbers = []
-            for q in phase.questions.all():
-                question_numbers.append(q.number)
+            for p in range(1, settings.PHASE + 1):
+                phase = Phase.objects.get(number=p)
+                for q in phase.questions.all():
+                    question_numbers.append(q.number)
             return Response(
                 {"questions": json.dumps(question_numbers)}, status=status.HTTP_200_OK
             )
