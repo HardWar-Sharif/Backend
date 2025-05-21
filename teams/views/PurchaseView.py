@@ -13,12 +13,13 @@ from ..serializers import (
     AddTeamCreditSerializer
 )
 from ..services.sheets_service import GoogleSheetsService
+from users.permissions import IsVerified
 
 logger = logging.getLogger(__name__)
 
 
 class PurchaseComponentView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsVerified]
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -89,7 +90,7 @@ class PurchaseComponentView(APIView):
 
 
 class TeamPurchasedComponentsView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsVerified]
     
     def get(self, request):
         """Get all purchased components for the user's team"""
@@ -110,7 +111,7 @@ class TeamPurchasedComponentsView(APIView):
 
 
 class AddTeamCreditView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsVerified]
     
     @transaction.atomic
     def post(self, request):
