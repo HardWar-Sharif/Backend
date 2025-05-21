@@ -11,11 +11,11 @@ class IsCompleted(BasePermission):
         return request.user and request.user.is_verified and request.user.is_completed
 
 
-class hasTeam(BasePermission):
-    def has_permission(self, request, view):
-        return (
-            request.user
-            and request.user.is_verified
-            and request.user.is_completed
-            and request.user.has_team
-        )
+# class hasTeam(BasePermission):
+#     def has_permission(self, request, view):
+#         return (
+#             request.user
+#             and request.user.is_verified
+#             and request.user.is_completed
+#             and request.user.has_team
+#         )
