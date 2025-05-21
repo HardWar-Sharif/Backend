@@ -13,6 +13,7 @@ from django.utils.timezone import now
 from datetime import timedelta
 import random
 from teams.models import Team
+from .models import UserAttachment
 
 User = get_user_model()
 
@@ -142,6 +143,7 @@ class ProfileSerializer(serializers.ModelSerializer):
 
 class ProfileRetrieveSerializer(serializers.ModelSerializer):
     has_team = serializers.SerializerMethodField()
+    attachment_url = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -162,11 +164,17 @@ class ProfileRetrieveSerializer(serializers.ModelSerializer):
             "is_completed",
             "has_paid",
             "has_team",
+            "attachment_url",
         ]
 
     def get_has_team(self, user):
         team = Team.objects.filter(members=user)
         return team.exists()
+
+    def get_attachment_url(self, user):
+        if hasattr(user, "attachment") and user.attachment.file:
+            return user.attachment.file.url
+        return None
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -183,3 +191,14 @@ class UserSerializer(serializers.ModelSerializer):
             "department_name",
         ]
         read_only_fields = fields
+
+
+class UserAttachmentSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = UserAttachment
+        fields = ["uploaded_at", "url"]
+
+    def get_url(self, obj):
+        return f"https://s3.ir-thr-at1.arvanstorage.ir/hardwar/{obj.file.name}"
