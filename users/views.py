@@ -10,6 +10,7 @@ from .serializers import (
     ProfileSerializer,
     ProfileRetrieveSerializer,
     VerificationCodeSerializer,
+    UserAttachmentSerializer,
 )
 from .utils import send_verification_email, normalize_email
 from datetime import timedelta
@@ -18,6 +19,8 @@ import random
 from teams.models import Team
 from teams.serializers import TeamSerializer
 from .permissions import IsVerified
+
+from .models import UserAttachment
 
 
 class SignupView(APIView):
@@ -82,8 +85,8 @@ class VerifyView(APIView):
         serializer = VerificationCodeSerializer(data=request.data)
         if serializer.is_valid():
             if (
-                serializer.validated_data.get("verification_code")
-                == user.verification_code
+                    serializer.validated_data.get("verification_code")
+                    == user.verification_code
             ):
                 user.is_verified = True
                 user.save()
@@ -133,3 +136,27 @@ class MyTeamView(APIView):
             )
         serializer = TeamSerializer(team.first())
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class UserAttachmentUploadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        file = request.FILES.get("file")
+
+        max_size_mb = 30
+        if file and file.size > max_size_mb * 1024 * 1024:
+            return Response(
+                {"error": f"File size must be under {max_size_mb} MB"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        attachment, _ = UserAttachment.objects.get_or_create(user=user)
+        serializer = UserAttachmentSerializer(attachment, data=request.data, partial=True)
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
