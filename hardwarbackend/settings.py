@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "teams",
     "payment",
+    "questions",
 ]
 
 AUTH_USER_MODEL = "users.User"
