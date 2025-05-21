@@ -2,7 +2,7 @@ from django.db import models
 
 
 class Question(models.Model):
-    id = models.PositiveIntegerField(unique=True)
+    number = models.PositiveIntegerField(unique=True)
     title = models.TextField()
     content = models.TextField()
     has_flag = models.BooleanField(default=False, null=False)
