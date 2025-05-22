@@ -13,7 +13,7 @@ from ..serializers import (
     AddTeamCreditSerializer
 )
 from ..services.sheets_service import GoogleSheetsService
-from users.permissions import IsVerified
+from users.permissions import IsVerified, IsAdmin
 
 logger = logging.getLogger(__name__)
 
@@ -111,10 +111,11 @@ class TeamPurchasedComponentsView(APIView):
 
 
 class AddTeamCreditView(APIView):
-    permission_classes = [IsAuthenticated, IsVerified]
+    permission_classes = [IsAuthenticated, IsVerified, IsAdmin]
     
     @transaction.atomic
     def post(self, request):
+        
         """Add credit to all teams or a specific team"""
         serializer = AddTeamCreditSerializer(data=request.data)
         

@@ -11,6 +11,14 @@ class IsCompleted(BasePermission):
         return request.user and request.user.is_verified and request.user.is_completed
 
 
+class IsAdmin(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.email in [
+            "amirhsnsouri@gmail.com",
+            "saeed.forati.k@gmail.com",
+        ]
+
+
 # class hasTeam(BasePermission):
 #     def has_permission(self, request, view):
 #         return (
