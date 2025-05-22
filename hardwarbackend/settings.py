@@ -41,7 +41,7 @@ INSTALLED_APPS = [
     "teams",
     "payment",
     "questions",
-    "storages",
+    # "storages",
 ]
 
 AUTH_USER_MODEL = "users.User"
