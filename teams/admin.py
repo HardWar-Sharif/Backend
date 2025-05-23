@@ -14,7 +14,7 @@ class ComponentAdmin(admin.ModelAdmin):
     )
     list_filter = ("created_at", "updated_at")
     search_fields = ("name",)
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = ("image_url", "created_at", "updated_at")
     ordering = ("name",)
 
     def availability_status(self, obj):
