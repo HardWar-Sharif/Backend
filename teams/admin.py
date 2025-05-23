@@ -34,18 +34,12 @@ class ComponentAdmin(admin.ModelAdmin):
 class TeamAdmin(admin.ModelAdmin):
     list_display = (
         "name",
-        "display_members",
         "credit",
         "created_at",
     )
     list_filter = ("created_at",)
-    search_fields = ("name", "members__username")
+    search_fields = ("name")
     readonly_fields = ("created_at", "updated_at")
-
-    def display_members(self, obj):
-        return ", ".join([member.username for member in obj.members.all()])
-
-    display_members.short_description = "Members"
 
     def member_count(self, obj):
         return obj.members.count()
