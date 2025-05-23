@@ -32,14 +32,20 @@ class QuestionView(APIView):
     def get(self, request, question_number):
         try:
             question = Question.objects.get(number=question_number)
-            return Response(
-                {
-                    "number": question.number,
-                    "title": question.title,
-                    "content": question.content,
-                },
-                status=status.HTTP_200_OK,
-            )
+            if question.phase_set.first().number <= settings.PHASE:
+                return Response(
+                    {
+                        "number": question.number,
+                        "title": question.title,
+                        "content": question.content,
+                    },
+                    status=status.HTTP_200_OK,
+                )
+            else:
+                return Response(
+                    {"message": "Question not released"},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
         except:
             return Response(
                 {"message": "Question not found"}, status=status.HTTP_404_NOT_FOUND
