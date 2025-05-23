@@ -7,7 +7,6 @@ from .models import Component, Team, MemberShip, PurchasedComponent
 class ComponentAdmin(admin.ModelAdmin):
     list_display = (
         "name",
-        "display_image",
         "count",
         "credit_cost",
         "availability_status",
@@ -18,13 +17,8 @@ class ComponentAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
     ordering = ("name",)
 
-    def display_image(self, obj):
-        return format_html('<img src="{}" width="50" height="50" />', obj.image_url)
-
-    display_image.short_description = "Image Preview"
-
     def availability_status(self, obj):
-        return obj.is_available()
+        return obj.count > 0
 
     availability_status.boolean = True
     availability_status.short_description = "Available"
@@ -38,7 +32,7 @@ class TeamAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_filter = ("created_at",)
-    search_fields = ("name")
+    search_fields = "name"
     readonly_fields = ("created_at", "updated_at")
 
     def member_count(self, obj):
