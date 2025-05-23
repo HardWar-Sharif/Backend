@@ -32,7 +32,7 @@ class TeamAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_filter = ("created_at",)
-    search_fields = "name"
+    search_fields = ("name",)
     readonly_fields = ("created_at", "updated_at")
 
     def member_count(self, obj):
