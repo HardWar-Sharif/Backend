@@ -82,7 +82,6 @@ class GoogleSheetsService:
                     team_name,
                     component_name,
                     quantity,
-                    "FALSE"  # delivered status is initially False
                 ]
             ]
             
