@@ -34,16 +34,13 @@ class ComponentAdmin(admin.ModelAdmin):
 class TeamAdmin(admin.ModelAdmin):
     list_display = (
         "name",
-        "code",
         "display_members",
         "credit",
-        "member_count",
         "created_at",
     )
     list_filter = ("created_at",)
-    search_fields = ("name", "code", "members__username")
+    search_fields = ("name", "members__username")
     readonly_fields = ("created_at", "updated_at")
-    actions = ["generate_team_codes"]
 
     def display_members(self, obj):
         return ", ".join([member.username for member in obj.members.all()])
@@ -54,14 +51,6 @@ class TeamAdmin(admin.ModelAdmin):
         return obj.members.count()
 
     member_count.short_description = "Members Count"
-
-    @admin.action(description="Generate codes for selected teams")
-    def generate_team_codes(self, request, queryset):
-        for team in queryset:
-            team.generate_code()
-        self.message_user(
-            request, f"Successfully generated codes for {queryset.count()} teams."
-        )
 
 
 @admin.register(MemberShip)
