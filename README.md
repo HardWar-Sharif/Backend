@@ -16,7 +16,7 @@ Django + DRF backend for the HardWar project.
 
 ### Configuration
 
-First, use the example.env to create a proper .env file in the root of the project.
+First, use the .env.example to create a proper .env file in the root of the project.
 
 ### Local development
 
